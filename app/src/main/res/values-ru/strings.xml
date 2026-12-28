@@ -123,4 +123,6 @@
     <string name="picture_original">Оригинал</string>
     <string name="picture_rotation">Поворот: %1$s</string>
     <string name="picture_rotation_auto">Авто</string>
+    <string name="picture_portrait">вертикально</string>
+    <string name="picture_landscape">горизонтально</string>
 </resources>

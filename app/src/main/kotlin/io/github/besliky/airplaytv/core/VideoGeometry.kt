@@ -1,73 +1,84 @@
 package io.github.besliky.airplaytv.core
 
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Where the mirrored picture goes on the screen. The stream already follows the phone: when the
- * phone turns, the sender sends a new picture size. [rotation] is an extra turn on top of that,
- * for a screen that is mounted sideways or upside down.
+ * How the mirrored picture is shown. The stream already follows the phone: when the phone turns,
+ * the sender sends a new picture size. A fixed rotation turns the picture on top of that.
  */
 object VideoGeometry {
 
     enum class Mode(val key: String) {
-        /** The whole picture, as large as possible, with bars where the shapes differ. */
-        FIT("fit"),
-        /** No bars; what does not fit on the screen is cut off. */
-        FILL("fill"),
-        /** No bars, nothing cut off, the shape is distorted. */
-        STRETCH("stretch"),
-        /** One stream pixel is one pixel of the app's window. */
-        ORIGINAL("original");
+        /**
+         * The picture keeps its shape, one stream pixel per pixel of the app's window; a picture
+         * larger than the screen is scaled down to fit, so nothing is ever cut off.
+         */
+        ORIGINAL("original"),
+        /** The picture covers the whole screen, its shape distorted. */
+        STRETCH("stretch");
 
         companion object {
-            fun fromKey(key: String?): Mode = entries.firstOrNull { it.key == key } ?: FIT
+            fun fromKey(key: String?): Mode? = entries.firstOrNull { it.key == key }
         }
     }
 
-    /** 0 is "Auto": show the stream the way the phone sends it. */
-    val ROTATIONS = listOf(0, 90, 180, 270)
+    /** The rotation setting. [code] is what is stored. */
+    enum class Rotation(val code: Int, val degrees: Int) {
+        /** Follow the phone, and choose the mode by the way it is held. */
+        AUTO(0, 0),
+        /** The stream as it comes, with its own shape whichever way the phone is held. */
+        ORIGINAL(-1, 0),
+        TURN_90(90, 90),
+        TURN_180(180, 180),
+        TURN_270(270, 270);
 
-    const val POSITION_LIMIT = 100
-    const val POSITION_STEP = 10
-
-    /** The picture's bounding box on the screen, after rotation. It may reach beyond the screen. */
-    data class Box(val left: Int, val top: Int, val width: Int, val height: Int)
+        companion object {
+            fun fromCode(code: Int): Rotation = entries.firstOrNull { it.code == code } ?: AUTO
+        }
+    }
 
     /**
-     * [posX] and [posY] run from -100 to 100 and move the picture right and down: across the bars
-     * when it is smaller than the screen, across the cut-off part when it is larger.
+     * What the mode is chosen for. Each case has its own default and remembers the user's choice.
      */
+    enum class Case(val key: String, val defaultMode: Mode) {
+        AUTO_PORTRAIT("auto_portrait", Mode.ORIGINAL),
+        AUTO_LANDSCAPE("auto_landscape", Mode.STRETCH),
+        ORIGINAL("original", Mode.ORIGINAL),
+        TURN_90("90", Mode.STRETCH),
+        TURN_180("180", Mode.STRETCH),
+        TURN_270("270", Mode.STRETCH);
+
+        companion object {
+            fun of(rotation: Rotation, videoWidth: Int, videoHeight: Int): Case = when (rotation) {
+                Rotation.AUTO -> if (videoWidth > videoHeight) AUTO_LANDSCAPE else AUTO_PORTRAIT
+                Rotation.ORIGINAL -> ORIGINAL
+                Rotation.TURN_90 -> TURN_90
+                Rotation.TURN_180 -> TURN_180
+                Rotation.TURN_270 -> TURN_270
+            }
+        }
+    }
+
+    /** The picture's bounding box on the screen, after rotation. */
+    data class Box(val left: Int, val top: Int, val width: Int, val height: Int)
+
     fun place(
         screenWidth: Int,
         screenHeight: Int,
         videoWidth: Int,
         videoHeight: Int,
         mode: Mode,
-        rotation: Int,
-        posX: Int,
-        posY: Int,
+        degrees: Int,
     ): Box {
-        if (screenWidth <= 0 || screenHeight <= 0 || videoWidth <= 0 || videoHeight <= 0) {
+        if (mode == Mode.STRETCH || screenWidth <= 0 || screenHeight <= 0 || videoWidth <= 0 || videoHeight <= 0) {
             return Box(0, 0, screenWidth, screenHeight)
         }
-        val sideways = rotation == 90 || rotation == 270
+        val sideways = degrees == 90 || degrees == 270
         val w = if (sideways) videoHeight else videoWidth
         val h = if (sideways) videoWidth else videoHeight
-        val scaleX = screenWidth.toDouble() / w
-        val scaleY = screenHeight.toDouble() / h
-        val (boxWidth, boxHeight) = when (mode) {
-            Mode.FIT -> minOf(scaleX, scaleY).let { (w * it).roundToInt() to (h * it).roundToInt() }
-            Mode.FILL -> maxOf(scaleX, scaleY).let { (w * it).roundToInt() to (h * it).roundToInt() }
-            Mode.STRETCH -> screenWidth to screenHeight
-            Mode.ORIGINAL -> w to h
-        }
-        return Box(offset(screenWidth, boxWidth, posX), offset(screenHeight, boxHeight, posY), boxWidth, boxHeight)
-    }
-
-    private fun offset(screen: Int, box: Int, position: Int): Int {
-        val free = screen - box
-        val p = position.coerceIn(-POSITION_LIMIT, POSITION_LIMIT)
-        return ((free + abs(free) * p / POSITION_LIMIT.toDouble()) / 2).roundToInt()
+        val scale = minOf(1.0, screenWidth.toDouble() / w, screenHeight.toDouble() / h)
+        val width = (w * scale).roundToInt()
+        val height = (h * scale).roundToInt()
+        return Box((screenWidth - width) / 2, (screenHeight - height) / 2, width, height)
     }
 }

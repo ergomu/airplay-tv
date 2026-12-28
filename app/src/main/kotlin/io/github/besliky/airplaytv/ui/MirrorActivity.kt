@@ -112,7 +112,9 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
         surface = findViewById(R.id.surface)
         texture = findViewById(R.id.texture)
         cover = findViewById(R.id.cover)
-        panel = PicturePanel(findViewById(R.id.picturePanel), settings) { applyPictureSettings() }
+        panel = PicturePanel(findViewById(R.id.picturePanel), settings, { videoCase(ReceiverState.current) }) {
+            applyPictureSettings()
+        }
         standby = findViewById(R.id.standby)
         standbyText = findViewById(R.id.standbyText)
         standbyInfo = findViewById(R.id.standbyInfo)
@@ -145,7 +147,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
         streamHeight = 0
         if (NativeBridge.loaded && !nativeGate) Choreographer.getInstance().postFrameCallback(watchStream)
         val available = textureSurface
-        if (settings.videoRotation != 0 && available != null) attach(texture, available)
+        if (turned && available != null) attach(texture, available)
         ReceiverState.observe(stateListener)
         performance.show(settings.performanceOverlay)
     }
@@ -183,7 +185,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
-        if (settings.videoRotation == 0) attach(surface, holder.surface)
+        if (!turned) attach(surface, holder.surface)
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
@@ -197,7 +199,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
         val target = Surface(st)
         textureSurface = target
         layoutPicture(ReceiverState.current)
-        if (settings.videoRotation != 0) attach(texture, target)
+        if (turned) attach(texture, target)
     }
 
     override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, width: Int, height: Int) {
@@ -213,9 +215,14 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
 
     override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
 
+    /** The picture is turned by a fixed rotation, so it needs the TextureView. */
+    private val turned: Boolean get() = settings.videoRotation.degrees != 0
+
+    private fun videoCase(s: ReceiverState.Snapshot): VideoGeometry.Case =
+        VideoGeometry.Case.of(settings.videoRotation, s.videoWidth, s.videoHeight)
+
     /** Shows the view the rotation setting needs; the decoder follows without a restart. */
     private fun chooseOutput() {
-        val turned = settings.videoRotation != 0
         surface.visibility = if (turned) View.GONE else View.VISIBLE
         texture.visibility = if (turned) View.VISIBLE else View.GONE
         val available = textureSurface
@@ -257,12 +264,9 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
         val pw = root.width
         val ph = root.height
         if (pw <= 0 || ph <= 0) return
-        val rotation = settings.videoRotation
-        // Auto preserves the sender's native dimensions. Fixed rotations fill the screen.
-        val mode = if (rotation == 0) VideoGeometry.Mode.ORIGINAL else VideoGeometry.Mode.STRETCH
+        val rotation = settings.videoRotation.degrees
         val box = VideoGeometry.place(
-            pw, ph, s.videoWidth, s.videoHeight,
-            mode, rotation, 0, 0,
+            pw, ph, s.videoWidth, s.videoHeight, settings.videoMode(videoCase(s)), rotation,
         )
         if (rotation == 0) {
             val lp = surface.layoutParams as FrameLayout.LayoutParams
@@ -311,6 +315,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
         cover.removeCallbacks(uncover)
         cover.visibility = if (turning) View.VISIBLE else View.GONE
         layoutPicture(s)
+        panel.refresh()
         cover.postOnAnimation(layoutApplied)
     }
 

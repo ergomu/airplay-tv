@@ -110,4 +110,6 @@
     <string name="picture_original">Orijinal</string>
     <string name="picture_rotation">Döndürme: %1$s</string>
     <string name="picture_rotation_auto">Otomatik</string>
+    <string name="picture_portrait">dikey</string>
+    <string name="picture_landscape">yatay</string>
 </resources>

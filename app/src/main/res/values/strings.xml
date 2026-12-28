@@ -127,4 +127,6 @@
     <string name="picture_original">Original</string>
     <string name="picture_rotation">Rotation: %1$s</string>
     <string name="picture_rotation_auto">Auto</string>
+    <string name="picture_portrait">portrait</string>
+    <string name="picture_landscape">landscape</string>
 </resources>
