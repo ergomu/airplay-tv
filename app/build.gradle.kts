@@ -15,6 +15,9 @@ val appVersionCode: Int = appVersionName.split('.', '-').take(3)
     .let { (it + listOf(0, 0, 0)).take(3) }
     .let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
 
+// -PappIdSuffix=.plus builds apps that install next to the original ones instead of replacing them.
+val appIdSuffix: String = (findProperty("appIdSuffix") as String?) ?: ""
+
 // GitHub repository whose releases the in-app update installs (-PupdateRepository=owner/name for a fork).
 val updateRepository: String = (findProperty("updateRepository") as String?) ?: "besliky/airplay-tv"
 
@@ -39,13 +42,18 @@ val releaseSigning: Map<String, String>? = run {
     ).takeIf { m -> m.values.all { it.isNotEmpty() } && file(m.getValue("RELEASE_KEYSTORE_FILE")).exists() }
 }
 
+// A prebuilt libairplaytv.so in src/main/jniLibs replaces the native build, so no NDK is needed
+// (for building on a phone). The C changes in core/android are then not part of the app.
+val prebuiltNative = file("src/main/jniLibs").isDirectory
+
 android {
     namespace = "io.github.besliky.airplaytv"
     compileSdk = 36
-    ndkVersion = "28.2.13676358"
+    if (!prebuiltNative) ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "io.github.besliky.airplaytv"
+        applicationId = "io.github.besliky.airplaytv$appIdSuffix"
+        manifestPlaceholders["appLabel"] = "@string/app_name"
         minSdk = 26
         targetSdk = 35
         versionCode = appVersionCode
@@ -55,11 +63,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            abiFilters += if (prebuiltNative) listOf("armeabi-v7a") else listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
-        externalNativeBuild {
-            cmake {
-                arguments += listOf("-DANDROID_STL=none", "-DAIRPLAYTV_ANDROID=ON")
+        if (!prebuiltNative) {
+            externalNativeBuild {
+                cmake {
+                    arguments += listOf("-DANDROID_STL=none", "-DAIRPLAYTV_ANDROID=ON")
+                }
             }
         }
     }
@@ -73,7 +83,9 @@ android {
             dimension = "form"
             isDefault = true
             buildConfigField("boolean", "CAR", "false")
-            buildConfigField("String", "DEFAULT_DEVICE_NAME", "\"AirPlay TV\"")
+            val name = if (appIdSuffix.isEmpty()) "AirPlay TV" else "AirPlay TV Plus"
+            if (appIdSuffix.isNotEmpty()) manifestPlaceholders["appLabel"] = name
+            buildConfigField("String", "DEFAULT_DEVICE_NAME", "\"$name\"")
             buildConfigField("String", "APK_PREFIX", "\"AirPlayTV\"")
         }
         create("car") {
@@ -116,19 +128,21 @@ android {
         }
     }
 
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64")
-            isUniversalApk = true
+    if (!prebuiltNative) {
+        splits {
+            abi {
+                isEnable = true
+                reset()
+                include("arm64-v8a", "armeabi-v7a", "x86_64")
+                isUniversalApk = true
+            }
         }
-    }
 
-    externalNativeBuild {
-        cmake {
-            path = file("../core/CMakeLists.txt")
-            version = "3.22.1"
+        externalNativeBuild {
+            cmake {
+                path = file("../core/CMakeLists.txt")
+                version = "3.22.1"
+            }
         }
     }
 

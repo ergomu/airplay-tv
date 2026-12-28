@@ -120,4 +120,16 @@
     <string name="update_allow_title">Allow updates</string>
     <string name="update_allow_message">To install updates, allow AirPlay TV to install apps on the next screen. The update continues when you come back.</string>
     <string name="update_allow_open">Open Settings</string>
+
+    <!-- picture controls during mirroring -->
+    <string name="picture_mode">Picture: %1$s</string>
+    <string name="picture_fit">Fit</string>
+    <string name="picture_fill">Fill</string>
+    <string name="picture_stretch">Stretch</string>
+    <string name="picture_original">Original</string>
+    <string name="picture_position_x">Horizontal Position: %1$d</string>
+    <string name="picture_position_y">Vertical Position: %1$d</string>
+    <string name="picture_rotation">Rotation: %1$s</string>
+    <string name="picture_rotation_auto">Auto</string>
+    <string name="picture_reset">Reset</string>
 </resources>

@@ -26,6 +26,11 @@ void vd_set_preferences(const char *avc_decoder, const char *hevc_decoder, int o
 /* Surface of the playback activity; NULL when it is gone. Takes its own reference. */
 void vd_set_display(ANativeWindow *window);
 
+/* While on, the first picture of a new size is held back (for a bounded time) until
+ * vd_layout_ready reports that the screen has been laid out for that size. */
+void vd_set_layout_sync(bool enabled);
+void vd_layout_ready(int width, int height);
+
 /* media sink callbacks */
 void vd_start(void);
 void vd_config(video_codec_t codec, const uint8_t *config, size_t len, int width, int height);

@@ -2,6 +2,7 @@ package io.github.besliky.airplaytv
 
 import android.content.Context
 import android.content.SharedPreferences
+import io.github.besliky.airplaytv.core.VideoGeometry
 
 /** User settings, stored in the app's private preferences. */
 class Settings(context: Context) {
@@ -75,6 +76,28 @@ class Settings(context: Context) {
         get() = prefs.getBoolean(KEY_DOCK_RIGHT, false)
         set(value) = prefs.edit().putBoolean(KEY_DOCK_RIGHT, value).apply()
 
+    /** How the mirrored picture is sized on the screen. */
+    var videoMode: VideoGeometry.Mode
+        get() = VideoGeometry.Mode.fromKey(prefs.getString(KEY_VIDEO_MODE, null))
+        set(value) = prefs.edit().putString(KEY_VIDEO_MODE, value.key).apply()
+
+    /** Extra turn of the picture in degrees; 0 is Auto (follow the phone). */
+    var videoRotation: Int
+        get() = prefs.getInt(KEY_VIDEO_ROTATION, 0).takeIf { it in VideoGeometry.ROTATIONS } ?: 0
+        set(value) = prefs.edit().putInt(KEY_VIDEO_ROTATION, value.takeIf { it in VideoGeometry.ROTATIONS } ?: 0).apply()
+
+    /** Horizontal position of the picture, -100 (left) to 100 (right). */
+    var videoPositionX: Int
+        get() = position(prefs.getInt(KEY_VIDEO_X, 0))
+        set(value) = prefs.edit().putInt(KEY_VIDEO_X, position(value)).apply()
+
+    /** Vertical position of the picture, -100 (up) to 100 (down). */
+    var videoPositionY: Int
+        get() = position(prefs.getInt(KEY_VIDEO_Y, 0))
+        set(value) = prefs.edit().putInt(KEY_VIDEO_Y, position(value)).apply()
+
+    private fun position(value: Int) = value.coerceIn(-VideoGeometry.POSITION_LIMIT, VideoGeometry.POSITION_LIMIT)
+
     /** Decoder name chosen by the user, empty for automatic selection. */
     var preferredDecoder: String
         get() = prefs.getString(KEY_DECODER, "") ?: ""
@@ -105,6 +128,10 @@ class Settings(context: Context) {
         const val KEY_SLEEP = "sleep_after_minutes"
         const val KEY_REMOTE_VOLUME = "remote_volume_keys"
         const val KEY_DOCK_RIGHT = "dock_on_right"
+        const val KEY_VIDEO_MODE = "video_mode"
+        const val KEY_VIDEO_ROTATION = "video_rotation"
+        const val KEY_VIDEO_X = "video_position_x"
+        const val KEY_VIDEO_Y = "video_position_y"
 
         /** The choices for Sleep After Music, in minutes; 0 is off. */
         val SLEEP_CHOICES = listOf(0, 2, 5, 10, 20)

@@ -13,4 +13,6 @@
     <color name="text_artist">#E6FFFFFF</color>
     <color name="cover_placeholder">#FF2C2C30</color>
     <color name="volume_popup">#E62C2C30</color>
+    <color name="picture_selected">#FFF2F2F2</color>
+    <color name="picture_selected_text">#FF111111</color>
 </resources>

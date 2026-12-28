@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Picture controls while mirroring (OK or Menu on the remote, or a tap): Fit, Fill, Stretch,
+  Original, horizontal and vertical position, rotation (Auto, 90°, 180°, 270°).
+- When the phone turns, the new picture waits until the screen is laid out for it, instead of
+  showing for a moment in the old shape.
+
 ## [0.3.0] - 2026-10-13
 
 AirPlay Car: the receiver as a second app for Android head units, built from the same code.

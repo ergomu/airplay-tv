@@ -564,6 +564,18 @@ static void JNICALL n_set_surface(JNIEnv *env, jclass cls, jobject surface) {
     }
 }
 
+static void JNICALL n_set_layout_sync(JNIEnv *env, jclass cls, jboolean enabled) {
+    (void) env;
+    (void) cls;
+    vd_set_layout_sync(enabled == JNI_TRUE);
+}
+
+static void JNICALL n_layout_ready(JNIEnv *env, jclass cls, jint width, jint height) {
+    (void) env;
+    (void) cls;
+    vd_layout_ready(width, height);
+}
+
 static void JNICALL n_set_decoder_preferences(JNIEnv *env, jclass cls, jstring avc, jstring hevc, jint options) {
     (void) cls;
     const char *a = avc ? (*env)->GetStringUTFChars(env, avc, NULL) : NULL;
@@ -660,6 +672,8 @@ static const JNINativeMethod kMethods[] = {
     { "nativeSetPairedClients", "([Ljava/lang/String;)V", (void *) n_set_paired_clients },
     { "nativeDisconnect", "()V", (void *) n_disconnect },
     { "nativeSetSurface", "(Landroid/view/Surface;)V", (void *) n_set_surface },
+    { "nativeSetLayoutSync", "(Z)V", (void *) n_set_layout_sync },
+    { "nativeLayoutReady", "(II)V", (void *) n_layout_ready },
     { "nativeSetDecoderPreferences", "(Ljava/lang/String;Ljava/lang/String;I)V", (void *) n_set_decoder_preferences },
     { "nativeReadAudio", "(Ljava/nio/ByteBuffer;II)I", (void *) n_read_audio },
     { "nativeStats", "([J)V", (void *) n_stats },

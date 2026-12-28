@@ -116,4 +116,16 @@
     <string name="update_allow_title">Разрешите обновления</string>
     <string name="update_allow_message">Чтобы ставить обновления, разрешите AirPlay TV устанавливать приложения на следующем экране. Обновление продолжится, когда вы вернётесь.</string>
     <string name="update_allow_open">Открыть настройки</string>
+
+    <!-- picture controls during mirroring -->
+    <string name="picture_mode">Изображение: %1$s</string>
+    <string name="picture_fit">Вписать</string>
+    <string name="picture_fill">Заполнить</string>
+    <string name="picture_stretch">Растянуть</string>
+    <string name="picture_original">Оригинал</string>
+    <string name="picture_position_x">По горизонтали: %1$d</string>
+    <string name="picture_position_y">По вертикали: %1$d</string>
+    <string name="picture_rotation">Поворот: %1$s</string>
+    <string name="picture_rotation_auto">Авто</string>
+    <string name="picture_reset">Сбросить</string>
 </resources>

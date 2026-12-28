@@ -48,6 +48,7 @@
 #define INPUT_STALL_NS (1500 * NS_PER_MS)
 #define CACHE_MAX_BYTES (24u * 1024 * 1024)
 #define CACHE_MAX_FRAMES 900u
+#define LAYOUT_WAIT_NS (250 * NS_PER_MS)
 #define TS_RING 64
 
 typedef struct {
@@ -66,6 +67,7 @@ typedef struct {
     unsigned ts_next;
     int reported_w;
     int reported_h;
+    uint64_t waited_size; /* output thread only: the size whose layout was waited for */
 } decoder_t;
 
 typedef struct {
@@ -100,6 +102,22 @@ static struct {
     int options;
     int64_t last_pts_us;
 } g_vd = { .lock = PTHREAD_MUTEX_INITIALIZER, .options = VD_OPT_LOW_LATENCY | VD_OPT_VENDOR_KEYS | VD_OPT_REALTIME };
+
+static _Atomic bool g_layout_sync;
+static _Atomic uint64_t g_layout_size;
+
+static uint64_t size_key(int width, int height) {
+    return ((uint64_t) (uint32_t) width << 32) | (uint32_t) height;
+}
+
+void vd_set_layout_sync(bool enabled) {
+    atomic_store(&g_layout_size, 0);
+    atomic_store(&g_layout_sync, enabled);
+}
+
+void vd_layout_ready(int width, int height) {
+    atomic_store(&g_layout_size, size_key(width, height));
+}
 
 void vd_init(void) {
 }
@@ -216,6 +234,21 @@ static uint64_t lookup_input_time(decoder_t *d, int64_t pts) {
     return t;
 }
 
+/* The picture is scaled to whatever shape the view has at that moment, and the view learns a
+ * new size only on the UI thread. So the first picture of a new size waits for the layout. */
+static void wait_for_layout(decoder_t *d) {
+    uint64_t want = size_key(d->reported_w, d->reported_h);
+    if (want == d->waited_size) {
+        return;
+    }
+    uint64_t deadline = time_mono_ns() + LAYOUT_WAIT_NS;
+    while (atomic_load(&g_layout_sync) && atomic_load(&g_layout_size) != want &&
+           atomic_load(&d->running) && atomic_load(&d->render) && time_mono_ns() < deadline) {
+        usleep(2000);
+    }
+    d->waited_size = want;
+}
+
 static void *output_thread(void *arg) {
     decoder_t *d = (decoder_t *) arg;
     setpriority(PRIO_PROCESS, 0, -8);
@@ -250,7 +283,11 @@ static void *output_thread(void *arg) {
             }
             stat_add(&g_stats.video_frames_decoded, 1);
             if (atomic_load(&d->render) && info.size > 0) {
-                AMediaCodec_releaseOutputBufferAtTime(d->codec, (size_t) idx, (int64_t) now);
+                wait_for_layout(d);
+            }
+            /* the display may have gone while waiting */
+            if (atomic_load(&d->render) && info.size > 0) {
+                AMediaCodec_releaseOutputBufferAtTime(d->codec, (size_t) idx, (int64_t) time_mono_ns());
                 stat_add(&g_stats.video_frames_rendered, 1);
             } else {
                 AMediaCodec_releaseOutputBuffer(d->codec, (size_t) idx, false);

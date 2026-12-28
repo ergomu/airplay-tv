@@ -186,6 +186,22 @@ object NativeBridge {
     @JvmStatic
     external fun nativeSetSurface(surface: Surface?)
 
+    /** False if the native library has no layout gate (a prebuilt library of an older version). */
+    fun trySetLayoutSync(enabled: Boolean): Boolean = try {
+        nativeSetLayoutSync(enabled)
+        true
+    } catch (e: UnsatisfiedLinkError) {
+        false
+    }
+
+    /** While true, the first picture of a new size waits for [nativeLayoutReady] (at most 250 ms). */
+    @JvmStatic
+    external fun nativeSetLayoutSync(enabled: Boolean)
+
+    /** The screen is laid out for pictures of this size. */
+    @JvmStatic
+    external fun nativeLayoutReady(width: Int, height: Int)
+
     @JvmStatic
     external fun nativeSetDecoderPreferences(avcDecoder: String?, hevcDecoder: String?, options: Int)
 
