@@ -53,6 +53,14 @@ class VideoGeometryTest {
     }
 
     @Test
+    fun cropCoversTheScreenAndKeepsTheShape() {
+        // wider than the screen: the sides are cut evenly
+        assertEquals(Box(-210, 0, 2340, 1080), tv(1920, 886, Mode.CROP))
+        // turned upright stream: the sides swap first
+        assertEquals(Box(-210, 0, 2340, 1080), tv(886, 1920, Mode.CROP, degrees = 90))
+    }
+
+    @Test
     fun rotationCodesSurviveStorage() {
         for (rotation in Rotation.entries) assertEquals(rotation, Rotation.fromCode(rotation.code))
         assertEquals(Rotation.AUTO, Rotation.fromCode(45))

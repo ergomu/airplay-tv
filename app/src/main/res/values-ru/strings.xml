@@ -120,6 +120,7 @@
     <!-- picture controls during mirroring -->
     <string name="picture_mode">Изображение: %1$s</string>
     <string name="picture_stretch">Растянуть</string>
+    <string name="picture_crop">Обрезать</string>
     <string name="picture_original">Оригинал</string>
     <string name="picture_rotation">Поворот: %1$s</string>
     <string name="picture_rotation_auto">Авто</string>

@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Picture controls while mirroring (OK or Menu on the remote, or a tap): rotation (Auto,
-  Original, 90°, 180°, 270°) and picture mode (Original, Stretch). Auto keeps the shape while the
+  Original, 90°, 180°, 270°) and picture mode (Original, Stretch, Crop). Auto keeps the shape while the
   phone is upright and stretches when it is held sideways; a fixed 90°, 180° or 270° stretches.
 - When the phone turns, the new picture waits until the screen is laid out for it, instead of
   showing for a moment in the old shape.
