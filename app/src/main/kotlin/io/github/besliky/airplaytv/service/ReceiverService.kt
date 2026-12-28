@@ -232,8 +232,7 @@ class ReceiverService : Service(), NativeBridge.Listener {
     /** Stream size to advertise: the configured limit, capped by the display and decoder. */
     private fun displayMode(selection: DecoderSelector.Selection): Mode {
         var res = settings.resolution
-        val needsHevc = res == Settings.Resolution.UHD || res == Settings.Resolution.TALL
-        if (needsHevc && !selection.hevc4k) res = Settings.Resolution.FULL_HD
+        if (res == Settings.Resolution.UHD && !selection.hevc4k) res = Settings.Resolution.FULL_HD
         val display = getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
         if (BuildConfig.CAR) {
             // Head units come in every shape; the phone's picture should fill the panel, not a 16:9 box.
@@ -244,8 +243,7 @@ class ReceiverService : Service(), NativeBridge.Listener {
         val physical = display?.mode?.let { maxOf(it.physicalWidth, it.physicalHeight) } ?: 1920
         if (physical in 1..1280 && res != Settings.Resolution.HD) res = Settings.Resolution.HD
         if (physical in 1281..1920 && res == Settings.Resolution.UHD) res = Settings.Resolution.FULL_HD
-        val hevc = res == Settings.Resolution.UHD || res == Settings.Resolution.TALL
-        return Mode(res.width, res.height, hevc)
+        return Mode(res.width, res.height, res == Settings.Resolution.UHD)
     }
 
     private fun txt(raop: Boolean): Map<String, String> {
