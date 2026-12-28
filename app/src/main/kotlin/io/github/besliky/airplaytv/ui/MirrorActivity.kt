@@ -216,9 +216,11 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
         val ph = root.height
         if (pw <= 0 || ph <= 0) return
         val rotation = settings.videoRotation
+        // Auto preserves the sender's native dimensions. Fixed rotations fill the screen.
+        val mode = if (rotation == 0) VideoGeometry.Mode.ORIGINAL else VideoGeometry.Mode.STRETCH
         val box = VideoGeometry.place(
             pw, ph, s.videoWidth, s.videoHeight,
-            settings.videoMode, rotation, settings.videoPositionX, settings.videoPositionY,
+            mode, rotation, 0, 0,
         )
         if (rotation == 0) {
             val lp = surface.layoutParams as FrameLayout.LayoutParams
