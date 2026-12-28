@@ -187,7 +187,8 @@ class AdvancedActivity : SettingsPage() {
             Settings.Resolution.TALL -> Settings.Resolution.UHD
             Settings.Resolution.UHD -> Settings.Resolution.HD
         }
-        if (next == Settings.Resolution.UHD && !DecoderSelector.select(null).hevc4k) {
+        val needsHevc = next == Settings.Resolution.UHD || next == Settings.Resolution.TALL
+        if (needsHevc && !DecoderSelector.select(null).hevc4k) {
             settings.resolution = Settings.Resolution.HD
             Dialogs.message(this, getString(R.string.setting_resolution), getString(R.string.value_4k_unavailable))
         } else {

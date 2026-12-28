@@ -10,8 +10,11 @@ class Settings(context: Context) {
     enum class Resolution(val key: String, val width: Int, val height: Int) {
         HD("720p", 1280, 720),
         FULL_HD("1080p", 1920, 1080),
-        /** A square limit, so that an upright phone may send up to 1920 lines instead of 1080. */
-        TALL("1920x1920", 1920, 1920),
+        /**
+         * A square limit, so that an upright phone may send up to 2160 lines instead of 1080.
+         * Senders go above 1080 lines with H.265 only, so this needs the same decoder as 4K.
+         */
+        TALL("2160x2160", 2160, 2160),
         UHD("4k", 3840, 2160);
 
         companion object {

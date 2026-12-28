@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Resolution limit 1920x1920 (Advanced settings, not the default): asks the phone for a larger
-  upright picture, so that Crop enlarges it less.
+- Resolution limit 2160x2160 (Advanced settings, not the default, needs a hardware HEVC decoder):
+  asks the phone for a larger upright picture over H.265, so that Crop enlarges it less.
 - Picture controls while mirroring (OK or Menu on the remote, or a tap): rotation (Auto,
   Original, 90°, 180°, 270°) and picture mode (Original, Stretch, Crop). Auto keeps the shape while the
   phone is upright and stretches when it is held sideways; a fixed 90°, 180° or 270° stretches.

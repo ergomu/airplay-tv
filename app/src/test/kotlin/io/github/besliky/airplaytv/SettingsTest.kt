@@ -42,7 +42,7 @@ class SettingsTest {
         assertEquals(Settings.Resolution.UHD, Settings.Resolution.fromKey("4k"))
         assertEquals(Settings.Resolution.FULL_HD, Settings.Resolution.fromKey(null))
         assertEquals(Settings.Resolution.FULL_HD, Settings.Resolution.fromKey("bogus"))
-        assertEquals(Settings.Resolution.TALL, Settings.Resolution.fromKey("1920x1920"))
+        assertEquals(Settings.Resolution.TALL, Settings.Resolution.fromKey("2160x2160"))
         assertEquals(1920, Settings.Resolution.FULL_HD.width)
     }
 
