@@ -292,36 +292,18 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
                 surface.layoutParams = lp
             }
         } else {
+            // The TextureView covers the screen and shows the stream stretched over itself:
+            // scale that to the picture's size before the turn, turn it, then move it into place.
             val sideways = rotation == 90 || rotation == 270
             val width = if (sideways) box.height else box.width
             val height = if (sideways) box.width else box.height
-
-            if (rotation == 0) {
-                // Let TextureView render directly at the crop bounds. This avoids scaling the
-                // screen-sized view with a second matrix after the decoder picture was fitted.
-                val lp = texture.layoutParams as FrameLayout.LayoutParams
-                val gravity = Gravity.TOP or Gravity.LEFT
-                if (lp.width != width || lp.height != height || lp.leftMargin != box.left ||
-                    lp.topMargin != box.top || lp.gravity != gravity
-                ) {
-                    lp.width = width
-                    lp.height = height
-                    lp.leftMargin = box.left
-                    lp.topMargin = box.top
-                    lp.gravity = gravity
-                    texture.layoutParams = lp
-                }
-                texture.setTransform(Matrix())
-            } else {
-                // Fixed rotation still needs a transform around the screen center.
-                val cx = pw / 2f
-                val cy = ph / 2f
-                val matrix = Matrix()
-                matrix.setScale(width.toFloat() / pw, height.toFloat() / ph, cx, cy)
-                matrix.postRotate(rotation.toFloat(), cx, cy)
-                matrix.postTranslate(box.left + box.width / 2f - cx, box.top + box.height / 2f - cy)
-                texture.setTransform(matrix)
-            }
+            val cx = pw / 2f
+            val cy = ph / 2f
+            val matrix = Matrix()
+            matrix.setScale(width.toFloat() / pw, height.toFloat() / ph, cx, cy)
+            matrix.postRotate(rotation.toFloat(), cx, cy)
+            matrix.postTranslate(box.left + box.width / 2f - cx, box.top + box.height / 2f - cy)
+            texture.setTransform(matrix)
         }
     }
 
