@@ -22,15 +22,18 @@ class PicturePanel(
     val isOpen: Boolean get() = panel.visibility == View.VISIBLE
 
     init {
+        // Picture mode is informational; Rotation is the only adjustable row.
         modeRow.isFocusable = false
-        rotationRow.isFocusable = false
-        modeRow.setOnClickListener { /* Read-only: picture mode follows rotation. */ }
+        rotationRow.isFocusable = true
+        rotationRow.isFocusableInTouchMode = true
         rotationRow.setOnClickListener { changeRotation(1) }
     }
 
     fun open() {
         panel.visibility = View.VISIBLE
         bind()
+        // Give the D-pad a real focus target as soon as the panel opens.
+        rotationRow.requestFocus()
     }
 
     fun close() {
