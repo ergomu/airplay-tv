@@ -52,6 +52,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
 
     /** The view whose surface the decoder renders into. */
     private var outputOwner: View? = null
+    private var outputTarget: Surface? = null
     private var textureSurface: Surface? = null
     private var activityStarted = false
     private val recoveryHandler = Handler(Looper.getMainLooper())
@@ -147,7 +148,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
         streamHeight = 0
         if (NativeBridge.loaded && !nativeGate) Choreographer.getInstance().postFrameCallback(watchStream)
         val available = textureSurface
-        if (turned && available != null) attach(texture, available)
+        if (textured && available != null) attach(texture, available)
         ReceiverState.observe(stateListener)
         performance.show(settings.performanceOverlay)
     }
@@ -173,7 +174,10 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
     // ---- surface ----
 
     private fun attach(owner: View, target: Surface) {
+        // handing the decoder the surface it already has may make it rebuild
+        if (outputOwner === owner && outputTarget === target) return
         outputOwner = owner
+        outputTarget = target
         NativeBridge.nativeSetSurface(target)
     }
 
@@ -185,7 +189,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
-        if (!turned) attach(surface, holder.surface)
+        if (!textured) attach(surface, holder.surface)
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
@@ -199,7 +203,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
         val target = Surface(st)
         textureSurface = target
         layoutPicture(ReceiverState.current)
-        if (turned) attach(texture, target)
+        if (textured) attach(texture, target)
     }
 
     override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, width: Int, height: Int) {
@@ -215,18 +219,24 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
 
     override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
 
-    /** The picture is turned by a fixed rotation, so it needs the TextureView. */
-    private val turned: Boolean get() = settings.videoRotation.degrees != 0
+    /**
+     * The picture needs the TextureView: for a fixed rotation, and to crop a 4K stream, which the
+     * video plane of some boxes does not show correctly in a view larger than the screen.
+     */
+    private val textured: Boolean
+        get() = settings.videoRotation.degrees != 0 ||
+            (settings.resolution == Settings.Resolution.UHD &&
+                settings.videoMode(videoCase(ReceiverState.current)) == VideoGeometry.Mode.CROP)
 
     private fun videoCase(s: ReceiverState.Snapshot): VideoGeometry.Case =
         VideoGeometry.Case.of(settings.videoRotation, s.videoWidth, s.videoHeight)
 
     /** Shows the view the rotation setting needs; the decoder follows without a restart. */
     private fun chooseOutput() {
-        surface.visibility = if (turned) View.GONE else View.VISIBLE
-        texture.visibility = if (turned) View.VISIBLE else View.GONE
+        surface.visibility = if (textured) View.GONE else View.VISIBLE
+        texture.visibility = if (textured) View.VISIBLE else View.GONE
         val available = textureSurface
-        if (!turned) detach(texture) else if (available != null) attach(texture, available)
+        if (!textured) detach(texture) else if (available != null) attach(texture, available)
     }
 
     /**
@@ -268,7 +278,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
         val box = VideoGeometry.place(
             pw, ph, s.videoWidth, s.videoHeight, settings.videoMode(videoCase(s)), rotation,
         )
-        if (rotation == 0) {
+        if (!textured) {
             val lp = surface.layoutParams as FrameLayout.LayoutParams
             val gravity = Gravity.TOP or Gravity.LEFT
             if (lp.width != box.width || lp.height != box.height || lp.leftMargin != box.left ||
@@ -303,6 +313,8 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
      * neither is ever shown in the other's shape.
      */
     private fun followStreamSize(s: ReceiverState.Snapshot) {
+        // Auto may crop in one way of holding the phone and not in the other
+        if (textured != (texture.visibility == View.VISIBLE)) chooseOutput()
         if (s.videoWidth == sizeWidth && s.videoHeight == sizeHeight) {
             layoutPicture(s)
             return
