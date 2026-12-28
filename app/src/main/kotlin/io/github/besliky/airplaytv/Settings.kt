@@ -10,6 +10,8 @@ class Settings(context: Context) {
     enum class Resolution(val key: String, val width: Int, val height: Int) {
         HD("720p", 1280, 720),
         FULL_HD("1080p", 1920, 1080),
+        /** A square limit, so that an upright phone may send up to 1920 lines instead of 1080. */
+        TALL("1920x1920", 1920, 1920),
         UHD("4k", 3840, 2160);
 
         companion object {
