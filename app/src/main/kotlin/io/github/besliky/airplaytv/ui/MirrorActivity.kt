@@ -12,9 +12,13 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.TextureView
 import android.view.View
+import android.os.Handler
+import android.os.Looper
 import android.widget.FrameLayout
 import android.widget.TextView
 import io.github.besliky.airplaytv.R
+import io.github.besliky.airplaytv.Log
+import io.github.besliky.airplaytv.Log.Category.DECODER
 import io.github.besliky.airplaytv.Settings
 import io.github.besliky.airplaytv.core.NativeBridge
 import io.github.besliky.airplaytv.core.VideoGeometry
@@ -49,6 +53,8 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
     /** The view whose surface the decoder renders into. */
     private var outputOwner: View? = null
     private var textureSurface: Surface? = null
+    private var activityStarted = false
+    private val recoveryHandler = Handler(Looper.getMainLooper())
 
     /** The stream size the screen is laid out for. */
     private var sizeWidth = 0
@@ -84,6 +90,11 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
     }
 
     private val uncover = Runnable { cover.visibility = View.GONE }
+
+    private val playbackRecovery = PlaybackRecovery(
+        isActive = { activityStarted && ReceiverState.current.videoActive },
+        recover = ::recoverDisplaySurface,
+    )
 
     /** Runs two frames after a new size was laid out: the decoder may show its first picture. */
     private val layoutDone = Runnable {
@@ -124,6 +135,8 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
 
     override fun onStart() {
         super.onStart()
+        activityStarted = true
+        playbackRecovery.start()
         // lay out and confirm again: the size may have changed while the screen was away
         sizeWidth = 0
         sizeHeight = 0
@@ -138,6 +151,9 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
     }
 
     override fun onStop() {
+        activityStarted = false
+        playbackRecovery.stop()
+        recoveryHandler.removeCallbacksAndMessages(null)
         ReceiverState.remove(stateListener)
         performance.show(false)
         panel.close()
@@ -204,6 +220,32 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
         texture.visibility = if (turned) View.VISIBLE else View.GONE
         val available = textureSurface
         if (!turned) detach(texture) else if (available != null) attach(texture, available)
+    }
+
+    /**
+     * Rebinds the active decoder to the same display surface through its background sink.
+     * The receiver session and audio pipeline remain untouched.
+     */
+    private fun recoverDisplaySurface(): Boolean {
+        val owner = outputOwner ?: return false
+        val target = when (owner) {
+            surface -> surface.holder.surface.takeIf { it.isValid }
+            texture -> textureSurface?.takeIf { it.isValid }
+            else -> null
+        } ?: return false
+
+        Log.w(DECODER, "video output stalled; attempting a non-session surface rebind")
+        NativeBridge.nativeSetSurface(null)
+        outputOwner = null
+        recoveryHandler.postDelayed({
+            if (activityStarted && outputOwner == null && target.isValid) {
+                attach(owner, target)
+                Log.i(DECODER, "display surface rebound; decoder recovery requested")
+            } else {
+                Log.w(DECODER, "display surface rebind skipped because the target is no longer active")
+            }
+        }, 120L)
+        return true
     }
 
     private fun applyPictureSettings() {
