@@ -112,20 +112,14 @@
             android:id="@+id/pictureMode"
             style="@style/PicturePanel.Row" />
 
-        <TextView
-            android:id="@+id/pictureX"
-            style="@style/PicturePanel.Row" />
+        
 
-        <TextView
-            android:id="@+id/pictureY"
-            style="@style/PicturePanel.Row" />
+        
 
         <TextView
             android:id="@+id/pictureRotation"
             style="@style/PicturePanel.Row" />
 
-        <TextView
-            android:id="@+id/pictureReset"
-            style="@style/PicturePanel.Row" />
+        
     </LinearLayout>
 </FrameLayout>
