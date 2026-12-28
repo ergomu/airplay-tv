@@ -68,6 +68,7 @@ typedef struct {
     int reported_w;
     int reported_h;
     uint64_t waited_size; /* output thread only: the size whose layout was waited for */
+    unsigned release_errors; /* output thread only */
 } decoder_t;
 
 typedef struct {
@@ -96,6 +97,7 @@ static struct {
     size_t cache_cap;
     uint32_t cache_frames;
     bool cache_valid;
+    bool waiting_logged; /* "waiting for a key frame" was logged for this gap */
 
     char avc_name[128];
     char hevc_name[128];
@@ -287,8 +289,13 @@ static void *output_thread(void *arg) {
             }
             /* the display may have gone while waiting */
             if (atomic_load(&d->render) && info.size > 0) {
-                AMediaCodec_releaseOutputBufferAtTime(d->codec, (size_t) idx, (int64_t) time_mono_ns());
+                media_status_t st =
+                    AMediaCodec_releaseOutputBufferAtTime(d->codec, (size_t) idx, (int64_t) time_mono_ns());
                 stat_add(&g_stats.video_frames_rendered, 1);
+                /* diagnostics only; the first failure and then every 300th */
+                if (st != AMEDIA_OK && d->release_errors++ % 300 == 0) {
+                    LOG_W(DECODER, "diag: picture was not accepted for display (%d)", st);
+                }
             } else {
                 AMediaCodec_releaseOutputBuffer(d->codec, (size_t) idx, false);
             }
@@ -489,6 +496,8 @@ static void cache_append_locked(const uint8_t *au, size_t len, uint64_t remote_t
     }
     size_t need = g_vd.cache_len + sizeof(cache_record_t) + len;
     if (need > CACHE_MAX_BYTES || g_vd.cache_frames >= CACHE_MAX_FRAMES) {
+        LOG_I(DECODER, "diag: key frame cache limit reached (%u frames), a new decoder would need a new key frame",
+              g_vd.cache_frames);
         cache_clear_locked(false);
         return;
     }
@@ -577,6 +586,7 @@ void vd_start(void) {
     pthread_mutex_lock(&g_vd.lock);
     g_vd.active = true;
     g_vd.recreate = false;
+    g_vd.waiting_logged = false;
     g_vd.codec_type = VIDEO_CODEC_NONE;
     g_vd.config_len = 0;
     g_vd.width = g_vd.height = 0;
@@ -638,6 +648,9 @@ void vd_frame(const uint8_t *au, size_t len, uint64_t remote_ts_ns, bool keyfram
     cache_append_locked(au, len, remote_ts_ns);
 
     if (g_vd.dec && (g_vd.recreate || atomic_load(&g_vd.dec->failed))) {
+        LOG_W(DECODER, "diag: rebuilding the decoder (%s), cached key frame: %s",
+              atomic_load(&g_vd.dec->failed) ? "decoder failed" : "surface or input error",
+              g_vd.cache_valid ? "yes" : "no");
         destroy_decoder_locked();
         g_vd.recreate = false;
     }
@@ -646,6 +659,10 @@ void vd_frame(const uint8_t *au, size_t len, uint64_t remote_ts_ns, bool keyfram
     if (!g_vd.dec) {
         if (!keyframe && !g_vd.cache_valid) {
             stat_add(&g_stats.video_frames_dropped, 1);
+            if (!g_vd.waiting_logged) {
+                g_vd.waiting_logged = true;
+                LOG_W(DECODER, "diag: no decoder and no cached key frame, waiting for the sender");
+            }
             pthread_mutex_unlock(&g_vd.lock);
             return; /* nothing to decode from until the next key frame */
         }
@@ -660,6 +677,7 @@ void vd_frame(const uint8_t *au, size_t len, uint64_t remote_ts_ns, bool keyfram
             return;
         }
         g_vd.inband_config = false;
+        g_vd.waiting_logged = false;
         replay = !keyframe;
     }
     decoder_t *d = g_vd.dec;
