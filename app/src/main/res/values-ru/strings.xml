@@ -119,11 +119,17 @@
 
     <!-- picture controls during mirroring -->
     <string name="picture_mode">Изображение: %1$s</string>
-    <string name="picture_stretch">Растянуть</string>
-    <string name="picture_crop">Обрезать</string>
-    <string name="picture_original">Оригинал</string>
+    <string name="picture_stretch">16:9</string>
+    <string name="picture_crop">Заполнить</string>
+    <string name="picture_original">Вписать</string>
+    <string name="picture_audio">Звук: %1$s</string>
+    <string name="picture_audio_on">Вкл.</string>
+    <string name="picture_audio_muted">Без звука</string>
+    <string name="picture_audio_unavailable">Звук недоступен</string>
+    <string name="picture_stop">Остановить трансляцию</string>
     <string name="picture_rotation">Поворот: %1$s</string>
     <string name="picture_rotation_auto">Авто</string>
+    <string name="picture_rotation_original">Оригинал</string>
     <string name="picture_portrait">вертикально</string>
     <string name="picture_landscape">горизонтально</string>
 </resources>
