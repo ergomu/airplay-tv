@@ -114,7 +114,7 @@ class PicturePanel(
         )
         val rotation = when (val value = settings.videoRotation) {
             VideoGeometry.Rotation.AUTO -> context.getString(R.string.picture_rotation_auto)
-            VideoGeometry.Rotation.ORIGINAL -> context.getString(R.string.picture_original)
+            VideoGeometry.Rotation.ORIGINAL -> context.getString(R.string.picture_rotation_original)
             else -> "${value.degrees}°"
         }
         val held = when (case) {
