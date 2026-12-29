@@ -104,6 +104,7 @@ class PicturePanel(
                 VideoGeometry.Mode.ORIGINAL -> R.string.picture_original
                 VideoGeometry.Mode.STRETCH -> R.string.picture_stretch
                 VideoGeometry.Mode.CROP -> R.string.picture_crop
+                VideoGeometry.Mode.CROP_75 -> R.string.picture_crop_75
             },
         )
         val rotation = when (val value = settings.videoRotation) {

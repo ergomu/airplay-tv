@@ -125,6 +125,7 @@
     <string name="picture_mode">Picture: %1$s</string>
     <string name="picture_stretch">Stretch</string>
     <string name="picture_crop">Crop</string>
+    <string name="picture_crop_75" formatted="false">Crop 75%</string>
     <string name="picture_original">Original</string>
     <string name="picture_rotation">Rotation: %1$s</string>
     <string name="picture_rotation_auto">Auto</string>

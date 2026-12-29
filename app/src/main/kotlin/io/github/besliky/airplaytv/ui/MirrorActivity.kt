@@ -224,9 +224,12 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
      * video plane of some boxes does not show correctly in a view larger than the screen.
      */
     private val textured: Boolean
-        get() = settings.videoRotation.degrees != 0 ||
-            (settings.resolution == Settings.Resolution.UHD &&
-                settings.videoMode(videoCase(ReceiverState.current)) == VideoGeometry.Mode.CROP)
+        get() {
+            if (settings.videoRotation.degrees != 0) return true
+            val mode = settings.videoMode(videoCase(ReceiverState.current))
+            val crops = mode == VideoGeometry.Mode.CROP || mode == VideoGeometry.Mode.CROP_75
+            return crops && settings.resolution == Settings.Resolution.UHD
+        }
 
     private fun videoCase(s: ReceiverState.Snapshot): VideoGeometry.Case =
         VideoGeometry.Case.of(settings.videoRotation, s.videoWidth, s.videoHeight)

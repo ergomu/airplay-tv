@@ -108,6 +108,7 @@
     <string name="picture_mode">Görüntü: %1$s</string>
     <string name="picture_stretch">Esnet</string>
     <string name="picture_crop">Kırp</string>
+    <string name="picture_crop_75" formatted="false">Kırp %75</string>
     <string name="picture_original">Orijinal</string>
     <string name="picture_rotation">Döndürme: %1$s</string>
     <string name="picture_rotation_auto">Otomatik</string>

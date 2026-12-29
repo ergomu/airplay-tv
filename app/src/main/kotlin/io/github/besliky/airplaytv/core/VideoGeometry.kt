@@ -17,7 +17,9 @@ object VideoGeometry {
         /** The picture covers the whole screen, its shape distorted. */
         STRETCH("stretch"),
         /** The picture keeps its shape and covers the whole screen; what overflows is cut off evenly. */
-        CROP("crop");
+        CROP("crop"),
+        /** Three quarters of the [CROP] zoom: less is cut off and less is enlarged, with bars left over. */
+        CROP_75("crop75");
 
         companion object {
             fun fromKey(key: String?): Mode? = entries.firstOrNull { it.key == key }
@@ -80,7 +82,12 @@ object VideoGeometry {
         val h = if (sideways) videoWidth else videoHeight
         val scaleX = screenWidth.toDouble() / w
         val scaleY = screenHeight.toDouble() / h
-        val scale = if (mode == Mode.CROP) maxOf(scaleX, scaleY) else minOf(1.0, scaleX, scaleY)
+        val cover = maxOf(scaleX, scaleY)
+        val scale = when (mode) {
+            Mode.CROP -> cover
+            Mode.CROP_75 -> maxOf(minOf(scaleX, scaleY), cover * 0.75)
+            else -> minOf(1.0, scaleX, scaleY)
+        }
         val width = (w * scale).roundToInt()
         val height = (h * scale).roundToInt()
         return Box((screenWidth - width) / 2, (screenHeight - height) / 2, width, height)

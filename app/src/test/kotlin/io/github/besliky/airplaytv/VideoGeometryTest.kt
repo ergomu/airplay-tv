@@ -61,6 +61,12 @@ class VideoGeometryTest {
     }
 
     @Test
+    fun crop75CutsLessAndEnlargesLess() {
+        // an upright 4K stream: three quarters of the screen's width, an eighth of black each side
+        assertEquals(Box(240, -1018, 1440, 3117), tv(998, 2160, Mode.CROP_75))
+    }
+
+    @Test
     fun rotationCodesSurviveStorage() {
         for (rotation in Rotation.entries) assertEquals(rotation, Rotation.fromCode(rotation.code))
         assertEquals(Rotation.AUTO, Rotation.fromCode(45))
