@@ -4,7 +4,7 @@ name: TV APK
 on:
   workflow_dispatch:
   push:
-    branches: [picture-controls]
+    branches: [test-8k]
 
 permissions:
   contents: read
@@ -42,11 +42,14 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: >
           ./gradlew testTvDebugUnitTest assembleTvRelease
-          -PappIdSuffix=.plus -PupdateRepository=${{ github.repository }}
+          -PappIdSuffix=.test -PupdateRepository=${{ github.repository }}
           -PversionName=0.4.${{ github.run_number }} -Pabis=armeabi-v7a
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/tv/release/*.apk "AirPlayTV-8K-Test-0.4.${{ github.run_number }}-armv7.apk"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: AirPlayTV-Plus-0.4.${{ github.run_number }}-armv7
-          path: app/build/outputs/apk/tv/release/*.apk
+          path: AirPlayTV-8K-Test-0.4.${{ github.run_number }}-armv7.apk
+          archive: false
           if-no-files-found: error

@@ -40,6 +40,7 @@ class SettingsTest {
     fun `resolution keys map to sizes`() {
         assertEquals(Settings.Resolution.HD, Settings.Resolution.fromKey("720p"))
         assertEquals(Settings.Resolution.UHD, Settings.Resolution.fromKey("4k"))
+        assertEquals(Settings.Resolution.EIGHT_K, Settings.Resolution.fromKey("8k"))
         assertEquals(Settings.Resolution.FULL_HD, Settings.Resolution.fromKey(null))
         assertEquals(Settings.Resolution.FULL_HD, Settings.Resolution.fromKey("bogus"))
         assertEquals(1920, Settings.Resolution.FULL_HD.width)

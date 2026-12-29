@@ -225,7 +225,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
      */
     private val textured: Boolean
         get() = settings.videoRotation.degrees != 0 ||
-            (settings.resolution == Settings.Resolution.UHD &&
+            (settings.resolution.large &&
                 settings.videoMode(videoCase(ReceiverState.current)) == VideoGeometry.Mode.CROP)
 
     private fun videoCase(s: ReceiverState.Snapshot): VideoGeometry.Case =

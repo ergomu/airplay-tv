@@ -88,7 +88,11 @@ android {
             dimension = "form"
             isDefault = true
             buildConfigField("boolean", "CAR", "false")
-            val name = if (appIdSuffix.isEmpty()) "AirPlay TV" else "AirPlay TV Plus"
+            val name = when (appIdSuffix) {
+                "" -> "AirPlay TV"
+                ".test" -> "AirPlay TV 8K Test"
+                else -> "AirPlay TV Plus"
+            }
             if (appIdSuffix.isNotEmpty()) manifestPlaceholders["appLabel"] = name
             buildConfigField("String", "DEFAULT_DEVICE_NAME", "\"$name\"")
             buildConfigField("String", "APK_PREFIX", "\"AirPlayTV\"")
