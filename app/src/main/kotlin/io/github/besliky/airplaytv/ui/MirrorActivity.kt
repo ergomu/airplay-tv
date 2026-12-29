@@ -231,13 +231,11 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
     override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
 
     /**
-     * The picture needs the TextureView: for a fixed rotation, and to crop a 4K stream, which the
-     * video plane of some boxes does not show correctly in a view larger than the screen.
+     * Test variant: use TextureView only for fixed rotation. UHD crop temporarily stays on
+     * SurfaceView so we can isolate TextureView/GPU composition as a cause of green flashes.
      */
     private val textured: Boolean
-        get() = settings.videoRotation.degrees != 0 ||
-            (settings.resolution == Settings.Resolution.UHD &&
-                settings.videoMode(videoCase(ReceiverState.current)) == VideoGeometry.Mode.CROP)
+        get() = settings.videoRotation.degrees != 0
 
     private fun videoCase(s: ReceiverState.Snapshot): VideoGeometry.Case =
         VideoGeometry.Case.of(settings.videoRotation, s.videoWidth, s.videoHeight)
