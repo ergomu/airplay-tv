@@ -15,6 +15,10 @@ val appVersionCode: Int = appVersionName.split('.', '-').take(3)
     .let { (it + listOf(0, 0, 0)).take(3) }
     .let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
 
+// -Pabis=armeabi-v7a builds the native code and the APK for the listed ABIs only.
+val targetAbis: List<String> = (findProperty("abis") as String?)?.split(',')
+    ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+
 // -PappIdSuffix=.plus builds apps that install next to the original ones instead of replacing them.
 val appIdSuffix: String = (findProperty("appIdSuffix") as String?) ?: ""
 
@@ -63,7 +67,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            abiFilters += if (prebuiltNative) listOf("armeabi-v7a") else listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            abiFilters += if (prebuiltNative) listOf("armeabi-v7a") else targetAbis
         }
         if (!prebuiltNative) {
             externalNativeBuild {
@@ -133,8 +137,8 @@ android {
             abi {
                 isEnable = true
                 reset()
-                include("arm64-v8a", "armeabi-v7a", "x86_64")
-                isUniversalApk = true
+                include(*targetAbis.toTypedArray())
+                isUniversalApk = targetAbis.size > 1
             }
         }
 
