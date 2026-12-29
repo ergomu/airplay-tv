@@ -45,6 +45,7 @@ class AdvancedActivity : SettingsPage() {
 
         decoderRow = addRow(getString(R.string.setting_decoder)) { chooseDecoder() }.navigates(true)
         resolutionRow = addRow(getString(R.string.setting_resolution)) { cycleResolution() }
+            .visible(!BuildConfig.CAR)
         fpsRow = addRow(getString(R.string.setting_frame_rate)) {
             settings.frameRate = if (settings.frameRate == 60) 30 else 60
             bind()
@@ -181,13 +182,11 @@ class AdvancedActivity : SettingsPage() {
 
     private fun cycleResolution() {
         val next = when (settings.resolution) {
-            Settings.Resolution.HD -> Settings.Resolution.FULL_HD
-            // A head unit's panel is never 4K; the car app streams the panel's own shape up to 1080p.
-            Settings.Resolution.FULL_HD -> if (BuildConfig.CAR) Settings.Resolution.HD else Settings.Resolution.UHD
-            Settings.Resolution.UHD -> Settings.Resolution.HD
+            Settings.Resolution.FULL_HD -> Settings.Resolution.UHD
+            Settings.Resolution.UHD -> Settings.Resolution.FULL_HD
         }
         if (next == Settings.Resolution.UHD && !DecoderSelector.select(null).hevc4k) {
-            settings.resolution = Settings.Resolution.HD
+            settings.resolution = Settings.Resolution.FULL_HD
             Dialogs.message(this, getString(R.string.setting_resolution), getString(R.string.value_4k_unavailable))
         } else {
             settings.resolution = next
