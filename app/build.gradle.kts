@@ -67,7 +67,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            abiFilters += if (prebuiltNative) listOf("armeabi-v7a") else targetAbis
+            // AGP refuses abiFilters next to a single ABI split
+            if (prebuiltNative) abiFilters += "armeabi-v7a" else if (targetAbis.size > 1) abiFilters += targetAbis
         }
         if (!prebuiltNative) {
             externalNativeBuild {
