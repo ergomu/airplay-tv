@@ -231,11 +231,13 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
     override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
 
     /**
-     * Test variant: use TextureView only for fixed rotation. UHD crop temporarily stays on
-     * SurfaceView so we can isolate TextureView/GPU composition as a cause of green flashes.
+     * TextureView is required for fixed rotation and UHD crop: its transform matrix applies
+     * the crop geometry while keeping the decoder output surface full-screen.
      */
     private val textured: Boolean
-        get() = settings.videoRotation.degrees != 0
+        get() = settings.videoRotation.degrees != 0 ||
+            (settings.resolution == Settings.Resolution.UHD &&
+                settings.videoMode(videoCase(ReceiverState.current)) == VideoGeometry.Mode.CROP)
 
     private fun videoCase(s: ReceiverState.Snapshot): VideoGeometry.Case =
         VideoGeometry.Case.of(settings.videoRotation, s.videoWidth, s.videoHeight)
