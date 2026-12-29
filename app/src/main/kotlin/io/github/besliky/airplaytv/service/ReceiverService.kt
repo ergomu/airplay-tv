@@ -236,13 +236,14 @@ class ReceiverService : Service(), NativeBridge.Listener {
         val display = getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
         if (BuildConfig.CAR) {
             // Head units come in every shape; the phone's picture should fill the panel, not a 16:9 box.
-            val maxLong = if (res == Settings.Resolution.HD) Settings.Resolution.HD.width else Settings.Resolution.FULL_HD.width
-            val (w, h) = StreamSize.fit(display?.mode?.physicalWidth ?: 0, display?.mode?.physicalHeight ?: 0, maxLong)
+            val (w, h) = StreamSize.fit(
+                display?.mode?.physicalWidth ?: 0, display?.mode?.physicalHeight ?: 0,
+                Settings.Resolution.FULL_HD.width,
+            )
             return Mode(w, h, hevc = false)
         }
         val physical = display?.mode?.let { maxOf(it.physicalWidth, it.physicalHeight) } ?: 1920
-        if (physical in 1..1280 && res != Settings.Resolution.HD) res = Settings.Resolution.HD
-        if (physical in 1281..1920 && res == Settings.Resolution.UHD) res = Settings.Resolution.FULL_HD
+        if (physical in 1..1920 && res == Settings.Resolution.UHD) res = Settings.Resolution.FULL_HD
         return Mode(res.width, res.height, res == Settings.Resolution.UHD)
     }
 
