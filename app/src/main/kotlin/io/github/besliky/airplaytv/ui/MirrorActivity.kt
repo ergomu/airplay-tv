@@ -245,6 +245,11 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
     /** Shows the view the rotation setting needs; the decoder follows without a restart. */
     private fun chooseOutput() {
         val useTexture = textured
+        val opaqueCrop = useTexture &&
+            settings.videoMode(videoCase(ReceiverState.current)) == VideoGeometry.Mode.CROP
+        // CROP fills the entire TextureView. Marking it opaque avoids unnecessary alpha blending.
+        // Letterbox/fit and standby transitions retain transparency.
+        texture.isOpaque = opaqueCrop
         surface.visibility = if (useTexture) View.GONE else View.VISIBLE
         texture.visibility = if (useTexture) View.VISIBLE else View.GONE
 
