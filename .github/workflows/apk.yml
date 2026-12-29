@@ -45,8 +45,12 @@ jobs:
           -PappIdSuffix=.plus -PupdateRepository=${{ github.repository }}
           -PversionName=0.4.${{ github.run_number }} -Pabis=armeabi-v7a
 
+      # one APK, offered as it is: no zip to unpack on a phone
+      - name: Name the APK
+        run: cp app/build/outputs/apk/tv/release/*.apk "AirPlayTV-Plus-0.4.${{ github.run_number }}-armv7.apk"
+
       - uses: actions/upload-artifact@v7
         with:
-          name: AirPlayTV-Plus-0.4.${{ github.run_number }}-armv7
-          path: app/build/outputs/apk/tv/release/*.apk
+          path: AirPlayTV-Plus-0.4.${{ github.run_number }}-armv7.apk
+          archive: false
           if-no-files-found: error
