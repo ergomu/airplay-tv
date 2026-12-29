@@ -115,5 +115,13 @@
         <TextView
             android:id="@+id/pictureMode"
             style="@style/PicturePanel.Row" />
+
+        <TextView
+            android:id="@+id/pictureAudio"
+            style="@style/PicturePanel.Row" />
+
+        <TextView
+            android:id="@+id/pictureStop"
+            style="@style/PicturePanel.Row" />
     </LinearLayout>
 </FrameLayout>
