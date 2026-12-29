@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, picture-controls]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -68,16 +69,39 @@ jobs:
         run: ./gradlew testTvDebugUnitTest testCarDebugUnitTest
 
       - name: Build debug and release APKs
-        run: ./gradlew assembleDebug packageReleaseApks
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            VERSION_NAME="${GITHUB_REF_NAME#v}"
+          else
+            VERSION_NAME="0.3.0"
+          fi
+          ./gradlew assembleDebug packageReleaseApks -PversionName="$VERSION_NAME"
 
-      - name: Upload APKs
+      - name: Select the single universal TV APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/dist -maxdepth 1 -type f -name "AirPlayTV-*-universal.apk" -print -quit)"
+          test -n "$APK"
+          mkdir -p app/build/single-apk
+          cp "$APK" app/build/single-apk/AirPlayTV-universal.apk
+          ls -lh app/build/single-apk/AirPlayTV-universal.apk
+
+      - name: Upload one-APK build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: AirPlayTV-${{ github.sha }}
-          path: |
-            app/build/dist/
-            app/build/outputs/apk/*/debug/*.apk
+          name: AirPlayTV-universal-${{ github.sha }}
+          path: app/build/single-apk/AirPlayTV-universal.apk
           if-no-files-found: error
+
+      - name: Publish direct APK asset to GitHub Release
+        if: startsWith(github.ref, "refs/tags/v")
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: app/build/single-apk/AirPlayTV-universal.apk
 
       - name: Upload reports
         if: always()
