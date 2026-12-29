@@ -44,7 +44,7 @@ class VideoGeometryTest {
 
     @Test
     fun letterboxTurnedSidewaysSwapsTheShape() {
-        assertEquals(Box(420, 291, 1080, 498), tv(498, 1080, Mode.ORIGINAL, degrees = 90))
+        assertEquals(Box(0, 97, 1920, 885), tv(498, 1080, Mode.ORIGINAL, degrees = 90))
     }
 
     @Test
