@@ -123,9 +123,14 @@
 
     <!-- picture controls during mirroring -->
     <string name="picture_mode">Picture: %1$s</string>
-    <string name="picture_stretch">Stretch</string>
-    <string name="picture_crop">Crop</string>
-    <string name="picture_original">Original</string>
+    <string name="picture_stretch">16:9</string>
+    <string name="picture_crop">Fill</string>
+    <string name="picture_original">Letterbox</string>
+    <string name="picture_audio">Audio: %1$s</string>
+    <string name="picture_audio_on">On</string>
+    <string name="picture_audio_muted">Muted</string>
+    <string name="picture_audio_unavailable">Audio unavailable</string>
+    <string name="picture_stop">Stop mirroring</string>
     <string name="picture_rotation">Rotation: %1$s</string>
     <string name="picture_rotation_auto">Auto</string>
     <string name="picture_portrait">portrait</string>
