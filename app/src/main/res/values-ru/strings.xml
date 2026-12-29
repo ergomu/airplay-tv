@@ -91,6 +91,7 @@
     <string name="dialog_lyrics_message">Когда тексты включены, название и исполнитель играющей песни отправляются на lrclib.net, чтобы найти текст. Больше ничего с телевизора не уходит.\n\nВо время песни нажмите на пульте «Вниз», чтобы увидеть текст, и «Вверх» или «Назад», чтобы закрыть его.</string>
     <string name="dialog_sleep_title">Сон после музыки</string>
     <string name="dialog_sleep_message">Если AirPlay включил телевизор и пультом никто не пользовался, телевизор может снова уснуть через несколько минут после музыки.\n\nAndroid разрешает это только службе специальных возможностей, которую нужно один раз включить с компьютера:\n\nadb shell settings put secure enabled_accessibility_services %1$s\nadb shell settings put secure accessibility_enabled 1\n\nЕсли другие такие службы уже включены, добавьте эту в список через двоеточие. Служба не читает экран.</string>
+    <string name="sleep_service_label">Сон после музыки</string>
     <string name="sleep_service_description">Позволяет AirPlay TV усыплять телевизор после музыки. Не читает экран и не видит ваши действия.</string>
     <string name="setting_remote_volume">Громкость с пульта</string>
     <string name="value_tv">ТВ</string>
