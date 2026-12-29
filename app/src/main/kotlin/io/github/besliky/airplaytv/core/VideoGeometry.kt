@@ -10,8 +10,7 @@ object VideoGeometry {
 
     enum class Mode(val key: String) {
         /**
-         * The picture keeps its shape, one stream pixel per pixel of the app's window; a picture
-         * larger than the screen is scaled down to fit, so nothing is ever cut off.
+         * The picture keeps its shape and scales to fit the screen; unused space becomes letterbox bars.
          */
         ORIGINAL("original"),
         /** The picture covers the whole screen, its shape distorted. */
@@ -80,7 +79,7 @@ object VideoGeometry {
         val h = if (sideways) videoWidth else videoHeight
         val scaleX = screenWidth.toDouble() / w
         val scaleY = screenHeight.toDouble() / h
-        val scale = if (mode == Mode.CROP) maxOf(scaleX, scaleY) else minOf(1.0, scaleX, scaleY)
+        val scale = if (mode == Mode.CROP) maxOf(scaleX, scaleY) else minOf(scaleX, scaleY)
         val width = (w * scale).roundToInt()
         val height = (h * scale).roundToInt()
         return Box((screenWidth - width) / 2, (screenHeight - height) / 2, width, height)
