@@ -244,10 +244,29 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
 
     /** Shows the view the rotation setting needs; the decoder follows without a restart. */
     private fun chooseOutput() {
-        surface.visibility = if (textured) View.GONE else View.VISIBLE
-        texture.visibility = if (textured) View.VISIBLE else View.GONE
-        val available = textureSurface
-        if (!textured) detach(texture) else if (available != null) attach(texture, available)
+        val useTexture = textured
+        surface.visibility = if (useTexture) View.GONE else View.VISIBLE
+        texture.visibility = if (useTexture) View.VISIBLE else View.GONE
+
+        if (useTexture) {
+            val target = textureSurface?.takeIf { it.isValid }
+            if (target != null) {
+                attach(texture, target)
+            } else {
+                // Do not leave the decoder writing to the now-hidden SurfaceView.
+                detach(surface)
+            }
+        } else {
+            val target = surface.holder.surface.takeIf { it.isValid }
+            if (target != null) {
+                // SurfaceView may have been created while TextureView was active, so
+                // surfaceCreated() is not guaranteed to run again on this mode switch.
+                attach(surface, target)
+            } else {
+                // surfaceCreated() will attach it when Android creates the visible surface.
+                detach(texture)
+            }
+        }
     }
 
     /**
