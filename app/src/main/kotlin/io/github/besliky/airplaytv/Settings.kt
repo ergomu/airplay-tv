@@ -10,9 +10,7 @@ class Settings(context: Context) {
     enum class Resolution(val key: String, val width: Int, val height: Int) {
         HD("720p", 1280, 720),
         FULL_HD("1080p", 1920, 1080),
-        UHD("4k", 3840, 2160),
-        /** A test: does a sender go beyond 2160 lines when it is allowed to? */
-        EIGHT_K("8k", 7680, 4320);
+        UHD("4k", 3840, 2160);
 
         /** Above 1080p: needs H.265. */
         val large: Boolean get() = width > 1920
