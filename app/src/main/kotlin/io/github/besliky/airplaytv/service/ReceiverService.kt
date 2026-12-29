@@ -107,6 +107,7 @@ class ReceiverService : Service(), NativeBridge.Listener {
         enterForeground(statusText())
         when (intent?.action) {
             ACTION_DISCONNECT -> NativeBridge.nativeDisconnect()
+            ACTION_TOGGLE_MUTE -> nowPlaying.toggleMute()
             ACTION_REMOTE -> intent.getStringExtra(EXTRA_COMMAND)
                 ?.let { name -> DacpClient.Command.entries.firstOrNull { it.name == name } }
                 ?.let(dacp::send)
@@ -549,6 +550,7 @@ class ReceiverService : Service(), NativeBridge.Listener {
         const val ACTION_DISCONNECT = "io.github.besliky.airplaytv.DISCONNECT"
         const val ACTION_RESTART = "io.github.besliky.airplaytv.RESTART"
         private const val ACTION_REMOTE = "io.github.besliky.airplaytv.REMOTE"
+        private const val ACTION_TOGGLE_MUTE = "io.github.besliky.airplaytv.TOGGLE_MUTE"
         private const val EXTRA_COMMAND = "command"
         private const val DEFAULT_PORT = 7000
         private const val WAKE_MS = 3_000L
@@ -586,6 +588,15 @@ class ReceiverService : Service(), NativeBridge.Listener {
                 context.startService(Intent(context, ReceiverService::class.java).setAction(ACTION_DISCONNECT))
             } catch (e: RuntimeException) {
                 if (NativeBridge.loaded) NativeBridge.nativeDisconnect()
+            }
+        }
+
+        /** Mutes or unmutes the receiver's AudioTrack without changing system-wide TV volume. */
+        fun toggleMute(context: Context) {
+            try {
+                context.startService(Intent(context, ReceiverService::class.java).setAction(ACTION_TOGGLE_MUTE))
+            } catch (e: RuntimeException) {
+                Log.w(SESSION, "cannot toggle AirPlay audio mute", e)
             }
         }
     }
