@@ -8,7 +8,6 @@ import io.github.besliky.airplaytv.core.VideoGeometry
 class Settings(context: Context) {
 
     enum class Resolution(val key: String, val width: Int, val height: Int) {
-        HD("720p", 1280, 720),
         FULL_HD("1080p", 1920, 1080),
         UHD("4k", 3840, 2160);
 
