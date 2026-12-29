@@ -22,6 +22,7 @@ import io.github.besliky.airplaytv.Log.Category.DECODER
 import io.github.besliky.airplaytv.Settings
 import io.github.besliky.airplaytv.core.NativeBridge
 import io.github.besliky.airplaytv.core.VideoGeometry
+import io.github.besliky.airplaytv.service.ReceiverService
 import io.github.besliky.airplaytv.service.ReceiverState
 
 /**
@@ -113,9 +114,19 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
         surface = findViewById(R.id.surface)
         texture = findViewById(R.id.texture)
         cover = findViewById(R.id.cover)
-        panel = PicturePanel(findViewById(R.id.picturePanel), settings, { videoCase(ReceiverState.current) }) {
-            applyPictureSettings()
-        }
+        panel = PicturePanel(
+            panel = findViewById(R.id.picturePanel),
+            settings = settings,
+            videoCase = { videoCase(ReceiverState.current) },
+            onChanged = ::applyPictureSettings,
+            audioActive = { ReceiverState.current.audioActive },
+            audioMuted = { ReceiverState.current.nowPlaying.volume == 0f },
+            onMuteToggle = { ReceiverService.toggleMute(this) },
+            onStop = {
+                ReceiverService.disconnect(this)
+                finish()
+            },
+        )
         standby = findViewById(R.id.standby)
         standbyText = findViewById(R.id.standbyText)
         standbyInfo = findViewById(R.id.standbyInfo)
@@ -340,6 +351,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback, TextureView.SurfaceTe
             return
         }
         followStreamSize(s)
+        panel.refresh()
 
         val client = s.clientName ?: "iPhone"
         val showPicture = s.videoActive && s.videoWidth > 0 && s.pin == null
