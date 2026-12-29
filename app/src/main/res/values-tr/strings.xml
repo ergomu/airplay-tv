@@ -106,9 +106,14 @@
     <string name="update_allow_message">Güncellemeleri yüklemek için sonraki ekranda AirPlay TV’nin uygulama yüklemesine izin verin. Geri döndüğünüzde güncelleme devam eder.</string>
     <string name="update_allow_open">Ayarları aç</string>
     <string name="picture_mode">Görüntü: %1$s</string>
-    <string name="picture_stretch">Esnet</string>
-    <string name="picture_crop">Kırp</string>
-    <string name="picture_original">Orijinal</string>
+    <string name="picture_stretch">16:9</string>
+    <string name="picture_crop">Doldur</string>
+    <string name="picture_original">Letterbox</string>
+    <string name="picture_audio">Ses: %1$s</string>
+    <string name="picture_audio_on">Açık</string>
+    <string name="picture_audio_muted">Sessiz</string>
+    <string name="picture_audio_unavailable">Ses yok</string>
+    <string name="picture_stop">Yayını durdur</string>
     <string name="picture_rotation">Döndürme: %1$s</string>
     <string name="picture_rotation_auto">Otomatik</string>
     <string name="picture_portrait">dikey</string>
